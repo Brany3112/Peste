@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fish Counter</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --panel:#0f0f10;
+      --accent:#ffd400;
+      --muted:#bdbdbd;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,0.7);
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;height:100%;
+      display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(1200px 600px at 10% 10%, rgba(255,212,0,0.03), transparent),
+                 radial-gradient(900px 400px at 90% 90%, rgba(255,212,0,0.02), transparent),
+                 var(--bg);
+      color:var(--muted);
+      -webkit-font-smoothing:antialiased;
+      padding:30px;
+    }
+    .reset-all{
+      position:absolute;top:20px;left:20px;
+      background:var(--accent);color:#000;font-weight:700;
+      border:none;padding:8px 14px;border-radius:10px;
+      cursor:pointer;transition:transform .18s;
+      box-shadow:0 6px 18px rgba(0,0,0,0.6);
+    }
+    .reset-all:active{transform:scale(.94)}
+    .card{
+      width:100%;max-width:820px;
+      background:linear-gradient(180deg,var(--panel), rgba(255,255,255,0.02));
+      border-radius:var(--radius);padding:36px;box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,0.03);
+      display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:center;
+      position:relative;
+    }
+    .brand{grid-column:1/-1;text-align:center;margin-bottom:6px}
+    h1{margin:0;font-size:20px;letter-spacing:2px;color:var(--accent);}
+    .subtitle{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    .left{
+      padding:18px;
+      background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.015));
+      border-radius:14px;border:1px solid rgba(255,255,255,0.02);
+      display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;
+    }
+    .counter-row{
+      width:100%;display:flex;justify-content:space-between;align-items:center;
+      padding:10px;border-radius:12px;transition:box-shadow .3s ease;
+      cursor:pointer;gap:10px;
+    }
+    .counter-row.active{animation:glow 1.5s infinite;}
+    @keyframes glow{0%{box-shadow:0 0 0px var(--accent);}50%{box-shadow:0 0 14px var(--accent);}100%{box-shadow:0 0 0px var(--accent);}}
+    .label{font-size:14px;color:var(--muted);}
+    .counter-controls{display:flex;gap:12px;align-items:center}
+    .value-display{min-width:94px;text-align:center;font-weight:700;font-size:26px;color:#fff}
+    .btn{
+      width:44px;height:44px;border-radius:10px;border:0;cursor:pointer;
+      display:inline-grid;place-items:center;font-size:18px;
+      background:linear-gradient(180deg,#111,#0b0b0b);color:var(--accent);
+      box-shadow:0 6px 18px rgba(0,0,0,0.6);
+      transition:transform .18s cubic-bezier(.2,.9,.25,1);
+      user-select:none;
+    }
+    .btn:active{transform:translateY(3px) scale(.96)}
+    .btn-bounce{animation:btn-bounce .28s ease forwards}
+    @keyframes btn-bounce{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+    .reset-btn{
+      background:none;color:var(--accent);border:1px solid var(--accent);
+      border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer;
+      transition:all .2s;
+    }
+    .reset-btn:hover{background:var(--accent);color:#000}
+    .right{
+      padding:18px;background:linear-gradient(90deg,rgba(255,212,0,0.02),rgba(255,255,255,0.01));
+      border-radius:14px;border:1px solid rgba(255,255,255,0.02);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+    }
+    .total-title{font-size:12px;letter-spacing:1px;color:var(--muted);}
+    .total-value{font-size:36px;font-weight:800;margin-top:8px;color:#fff}
+    .currency{font-weight:600;color:var(--accent);margin-left:8px}
+    .count-badge{background:linear-gradient(90deg,rgba(255,212,0,0.12),rgba(255,212,0,0.06));
+      padding:8px 12px;border-radius:999px;color:var(--accent);font-weight:700}
+    .hint{font-size:12px;color:rgba(255,255,255,0.06);margin-top:10px;text-align:center}
+    @media(max-width:760px){.card{grid-template-columns:1fr;}.right{order:2}.left{order:1}}
+  </style>
+</head>
+<body>
+  <button class="reset-all" id="reset-all">Reset All</button>
+  <div class="card">
+    <div class="brand">
+      <h1>FISH COUNTER</h1>
+      <div class="subtitle">Quick & modern fish counting — black & yellow theme</div>
+    </div>
+
+    <div class="left">
+      <!-- PESTI -->
+      <div class="counter-row" data-type="pesti">
+        <div>
+          <div class="label">Pesti</div>
+          <div class="counter-controls">
+            <button id="pesti-minus" class="btn">-</button>
+            <div class="value-display" id="pesti-value">0</div>
+            <button id="pesti-plus" class="btn">+</button>
+            <button class="reset-btn" data-reset="pesti">reset</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="label">Price per Peste</div>
+          <div class="count-badge">2000 $</div>
+        </div>
+      </div>
+
+      <!-- GUVIJI -->
+      <div class="counter-row" data-type="guviji">
+        <div>
+          <div class="label">Guviji</div>
+          <div class="counter-controls">
+            <button id="guviji-minus" class="btn">-</button>
+            <div class="value-display" id="guviji-value">0</div>
+            <button id="guviji-plus" class="btn">+</button>
+            <button class="reset-btn" data-reset="guviji">reset</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="label">Price per Guviji</div>
+          <div class="count-badge">400 $</div>
+        </div>
+      </div>
+
+      <!-- PESTI MEDII -->
+      <div class="counter-row" data-type="pm">
+        <div>
+          <div class="label">Pesti Medii</div>
+          <div class="counter-controls">
+            <button id="pm-minus" class="btn">-</button>
+            <div class="value-display" id="pm-value">0</div>
+            <button id="pm-plus" class="btn">+</button>
+            <button class="reset-btn" data-reset="pm">reset</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="label">Price per Pesti Medii</div>
+          <div class="count-badge">No price (count only)</div>
+        </div>
+      </div>
+
+      <div class="hint">Click row to select & type numbers. Use negatives too. Min = 0</div>
+    </div>
+
+    <div class="right">
+      <div class="total-title">TOTAL</div>
+      <div style="display:flex;align-items:end;gap:8px">
+        <div id="total-value" class="total-value">0</div>
+        <div class="currency">$</div>
+      </div>
+      <div style="margin-top:10px;color:var(--muted);font-size:13px;text-align:center">
+        Pesti = 2000 $ • Guviji = 400 $
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRICE = { pesti:2000, guviji:400, pm:0 };
+    let counts = { pesti:0, guviji:0, pm:0 };
+    let total = 0;
+    let activeType = null;
+    let numBuffer = "";
+
+    const totalEl = document.getElementById("total-value");
+    const rows = document.querySelectorAll(".counter-row");
+
+    function fmt(n){ return n.toLocaleString(); }
+
+    function animateNumber(el, from, to, duration=420){
+      const start = performance.now(), delta = to - from;
+      if(delta===0){ el.textContent=fmt(to); return; }
+      function step(now){
+        const t=Math.min(1,(now-start)/duration);
+        const eased=t*(2-t);
+        el.textContent=fmt(Math.round(from+delta*eased));
+        if(t<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateDisplays(animate=true){
+      const newTotal = counts.pesti*PRICE.pesti + counts.guviji*PRICE.guviji;
+      if(animate) animateNumber(totalEl,total,newTotal); else totalEl.textContent=fmt(newTotal);
+      total=newTotal;
+      document.getElementById("pesti-value").textContent=fmt(counts.pesti);
+      document.getElementById("guviji-value").textContent=fmt(counts.guviji);
+      document.getElementById("pm-value").textContent=fmt(counts.pm);
+    }
+
+    function bounceOnce(btn){
+      btn.classList.remove("btn-bounce"); void btn.offsetWidth; btn.classList.add("btn-bounce");
+    }
+
+    // wiring buttons
+    document.querySelectorAll(".btn").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const id=btn.id;
+        if(id.includes("pesti")){
+          if(id.includes("plus")) counts.pesti++; else counts.pesti=Math.max(0,counts.pesti-1);
+        }
+        if(id.includes("guviji")){
+          if(id.includes("plus")) counts.guviji++; else counts.guviji=Math.max(0,counts.guviji-1);
+        }
+        if(id.includes("pm")){
+          if(id.includes("plus")) counts.pm++; else counts.pm=Math.max(0,counts.pm-1);
+        }
+        bounceOnce(btn); updateDisplays(true);
+      });
+    });
+
+    // reset individual
+    document.querySelectorAll(".reset-btn").forEach(btn=>{
+      btn.addEventListener("click",e=>{
+        const type=btn.dataset.reset;
+        counts[type]=0;
+        updateDisplays(true);
+        e.stopPropagation();
+      });
+    });
+
+    // reset all
+    document.getElementById("reset-all").addEventListener("click",()=>{
+      counts={ pesti:0, guviji:0, pm:0 };
+      updateDisplays(true);
+    });
+
+    // row selection
+    rows.forEach(r=>{
+      r.addEventListener("click",e=>{
+        rows.forEach(x=>x.classList.remove("active"));
+        r.classList.add("active");
+        activeType=r.dataset.type;
+        numBuffer="";
+        e.stopPropagation();
+      });
+    });
+
+    document.body.addEventListener("click",()=>{ rows.forEach(x=>x.classList.remove("active")); activeType=null; });
+
+    // keyboard input for selected row
+    document.addEventListener("keydown",e=>{
+      if(!activeType) return;
+      if(/[0-9-]/.test(e.key)){ numBuffer+=e.key; }
+      if(e.key==="Enter" && numBuffer){
+        counts[activeType]+=parseInt(numBuffer);
+        if(counts[activeType]<0) counts[activeType]=0;
+        numBuffer="";
+        updateDisplays(true);
+      }
+    });
+
+    updateDisplays(false);
+  </script>
+</body>
+</html>
