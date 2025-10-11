@@ -148,7 +148,7 @@
         </div>
         <div style="text-align:right">
           <div class="label">Price per Pesti Medii</div>
-          <div class="count-badge">No price (count only)</div>
+          <div class="count-badge">650 $</div>
         </div>
       </div>
 
@@ -162,13 +162,13 @@
         <div class="currency">$</div>
       </div>
       <div style="margin-top:10px;color:var(--muted);font-size:13px;text-align:center">
-        Pesti = 2000 $ • Guviji = 400 $
+        Pesti = 2000 $ • Guviji = 400 $ • Pesti Medii = 650 $
       </div>
     </div>
   </div>
 
   <script>
-    const PRICE = { pesti:2000, guviji:400, pm:0 };
+    const PRICE = { pesti:2000, guviji:400, pm:650 };
     let counts = { pesti:0, guviji:0, pm:0 };
     let total = 0;
     let activeType = null;
@@ -192,7 +192,7 @@
     }
 
     function updateDisplays(animate=true){
-      const newTotal = counts.pesti*PRICE.pesti + counts.guviji*PRICE.guviji;
+      const newTotal = counts.pesti*PRICE.pesti + counts.guviji*PRICE.guviji + counts.pm*PRICE.pm;
       if(animate) animateNumber(totalEl,total,newTotal); else totalEl.textContent=fmt(newTotal);
       total=newTotal;
       document.getElementById("pesti-value").textContent=fmt(counts.pesti);
@@ -204,7 +204,6 @@
       btn.classList.remove("btn-bounce"); void btn.offsetWidth; btn.classList.add("btn-bounce");
     }
 
-    // wiring buttons
     document.querySelectorAll(".btn").forEach(btn=>{
       btn.addEventListener("click",()=>{
         const id=btn.id;
@@ -221,7 +220,6 @@
       });
     });
 
-    // reset individual
     document.querySelectorAll(".reset-btn").forEach(btn=>{
       btn.addEventListener("click",e=>{
         const type=btn.dataset.reset;
@@ -231,13 +229,11 @@
       });
     });
 
-    // reset all
     document.getElementById("reset-all").addEventListener("click",()=>{
       counts={ pesti:0, guviji:0, pm:0 };
       updateDisplays(true);
     });
 
-    // row selection
     rows.forEach(r=>{
       r.addEventListener("click",e=>{
         rows.forEach(x=>x.classList.remove("active"));
@@ -250,7 +246,6 @@
 
     document.body.addEventListener("click",()=>{ rows.forEach(x=>x.classList.remove("active")); activeType=null; });
 
-    // keyboard input for selected row
     document.addEventListener("keydown",e=>{
       if(!activeType) return;
       if(/[0-9-]/.test(e.key)){ numBuffer+=e.key; }
